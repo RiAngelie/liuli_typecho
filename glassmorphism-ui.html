@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Liuli 博客玻璃拟态首页 UI 展示：单文件、无依赖、可直接打开。">
+<meta name="theme-color" content="#0d363b">
+<title>Liuli · 玻璃拟态博客 UI</title>
+<script>
+(() => {
+    let saved = null;
+    try { saved = localStorage.getItem('liuli-glass-theme'); } catch (_) {}
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+})();
+</script>
+<style>
+    :root {
+        --bg: #eaf4f3;
+        --bg-2: #f6faf9;
+        --bg-3: #e5eef4;
+        --ink: #17383e;
+        --ink-strong: #08292f;
+        --muted: #4f6c72;
+        --faint: #5b757a;
+        --accent: #1fa79f;
+        --accent-strong: #076f68;
+        --accent-solid: #087d75;
+        --on-accent: #ffffff;
+        --accent-soft: rgba(31, 167, 159, 0.13);
+        --sky: #8bd6ee;
+        --warm: #ffb087;
+        --glass: rgba(255, 255, 255, 0.56);
+        --glass-strong: rgba(255, 255, 255, 0.72);
+        --glass-soft: rgba(255, 255, 255, 0.38);
+        --glass-fallback: rgba(247, 252, 251, 0.96);
+        --glass-border: rgba(255, 255, 255, 0.78);
+        --glass-border-hover: rgba(255, 255, 255, 0.98);
+        --glass-line: rgba(31, 77, 83, 0.11);
+        --glass-highlight: rgba(255, 255, 255, 0.88);
+        --glass-shadow: rgba(27, 72, 79, 0.12);
+        --shadow-soft: 0 18px 50px rgba(32, 79, 86, 0.11), 0 2px 8px rgba(32, 79, 86, 0.05);
+        --shadow-lift: 0 24px 58px rgba(25, 82, 86, 0.18), 0 4px 14px rgba(25, 82, 86, 0.08);
+        --chip-bg: rgba(255, 255, 255, 0.48);
+        --chip-bg-hover: rgba(255, 255, 255, 0.78);
+        --field-bg: rgba(255, 255, 255, 0.44);
+        --hero-copy: rgba(7, 33, 38, 0.40);
+        --hero-border: rgba(255, 255, 255, 0.28);
+        --grid-line: rgba(25, 91, 96, 0.055);
+        --nav-height: 64px;
+        --radius-xl: 30px;
+        --radius-lg: 24px;
+        --radius-md: 18px;
+        --radius-sm: 13px;
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+        --bg: #07191e;
+        --bg-2: #0a2228;
+        --bg-3: #0d2431;
+        --ink: #e3f1f0;
+        --ink-strong: #f5fbfa;
+        --muted: #a0b9b9;
+        --faint: #789394;
+        --accent: #54d8ce;
+        --accent-strong: #78e4dc;
+        --accent-solid: #54d8ce;
+        --on-accent: #042c2a;
+        --accent-soft: rgba(84, 216, 206, 0.13);
+        --sky: #4da9cd;
+        --warm: #dc7f5d;
+        --glass: rgba(14, 38, 44, 0.58);
+        --glass-strong: rgba(12, 34, 40, 0.76);
+        --glass-soft: rgba(15, 39, 46, 0.43);
+        --glass-fallback: rgba(12, 31, 37, 0.97);
+        --glass-border: rgba(255, 255, 255, 0.15);
+        --glass-border-hover: rgba(255, 255, 255, 0.27);
+        --glass-line: rgba(255, 255, 255, 0.09);
+        --glass-highlight: rgba(255, 255, 255, 0.15);
+        --glass-shadow: rgba(0, 0, 0, 0.34);
+        --shadow-soft: 0 18px 52px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.18);
+        --shadow-lift: 0 26px 64px rgba(0, 0, 0, 0.42), 0 4px 16px rgba(0, 0, 0, 0.22);
+        --chip-bg: rgba(255, 255, 255, 0.07);
+        --chip-bg-hover: rgba(255, 255, 255, 0.13);
+        --field-bg: rgba(255, 255, 255, 0.06);
+        --hero-copy: rgba(3, 19, 23, 0.49);
+        --hero-border: rgba(255, 255, 255, 0.18);
+        --grid-line: rgba(255, 255, 255, 0.035);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; color-scheme: light; }
+    html[data-theme="dark"] { color-scheme: dark; }
+
+    body {
+        margin: 0;
+        min-height: 100vh;
+        overflow-x: hidden;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        transition: background-color 0.4s ease, color 0.4s ease;
+    }
+
+    body, button, input { font: inherit; }
+    a { color: inherit; text-decoration: none; }
+    button { color: inherit; }
+    img { display: block; max-width: 100%; }
+    [hidden] { display: none !important; }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+    }
+
+    ::selection {
+        background: var(--accent-solid);
+        color: var(--on-accent);
+    }
+
+    .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+
+    .skip-link {
+        position: fixed;
+        top: 10px;
+        left: 50%;
+        z-index: 200;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: var(--ink-strong);
+        color: var(--bg-2);
+        transform: translate(-50%, -160%);
+        transition: transform 0.2s ease;
+    }
+    .skip-link:focus { transform: translate(-50%, 0); }
+
+    .shell {
+        width: min(1180px, calc(100% - 32px));
+        margin-inline: auto;
+    }
+
+    .icon {
+        width: 20px;
+        height: 20px;
+        flex: 0 0 auto;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .icon-xs { width: 14px; height: 14px; stroke-width: 2; }
+    .icon-sm { width: 17px; height: 17px; }
+    .icon-solid { fill: currentColor; stroke: none; }
+
+    /* ---------- Ambient background ---------- */
+    .ambient {
+        position: fixed;
+        inset: 0;
+        z-index: -2;
+        overflow: hidden;
+        background: linear-gradient(145deg, var(--bg) 0%, var(--bg-2) 46%, var(--bg-3) 100%);
+        transition: background 0.4s ease;
+        pointer-events: none;
+    }
+
+    .ambient::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+            linear-gradient(var(--grid-line) 1px, transparent 1px),
+            linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 42px 42px;
+        -webkit-mask-image: radial-gradient(circle at 50% 32%, #000 0%, transparent 74%);
+        mask-image: radial-gradient(circle at 50% 32%, #000 0%, transparent 74%);
+        opacity: 0.72;
+    }
+
+    .orb {
+        position: absolute;
+        border-radius: 50%;
+        opacity: 0.72;
+        filter: blur(12px);
+        will-change: transform;
+        animation: drift 18s ease-in-out infinite alternate;
+    }
+    .orb-a {
+        top: -20vw;
+        left: -14vw;
+        width: 52vw;
+        height: 52vw;
+        background: radial-gradient(circle at 36% 36%, var(--sky), transparent 68%);
+    }
+    .orb-b {
+        top: 10vh;
+        right: -19vw;
+        width: 56vw;
+        height: 56vw;
+        background: radial-gradient(circle at 50% 50%, var(--warm), transparent 67%);
+        animation-duration: 22s;
+        animation-direction: alternate-reverse;
+    }
+    .orb-c {
+        bottom: -25vw;
+        left: 20vw;
+        width: 54vw;
+        height: 54vw;
+        background: radial-gradient(circle, var(--accent) 0%, transparent 68%);
+        opacity: 0.25;
+        animation-duration: 25s;
+    }
+
+    @keyframes drift {
+        from { transform: translate3d(0, 0, 0) scale(1); }
+        to { transform: translate3d(4vw, 3vh, 0) scale(1.08); }
+    }
+
+    /* ---------- Shared glass surface ---------- */
+    .glass {
+        position: relative;
+        background: var(--glass);
+        border: 1px solid var(--glass-border);
+        box-shadow: var(--shadow-soft), inset 0 1px 0 var(--glass-highlight);
+        -webkit-backdrop-filter: blur(22px) saturate(150%);
+        backdrop-filter: blur(22px) saturate(150%);
+        transition: background-color 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.35s var(--ease);
+    }
+
+    /* ---------- Navigation ---------- */
+    .nav-wrap {
+        position: sticky;
+        top: 12px;
+        z-index: 60;
+        padding-top: 12px;
+    }
+
+    .navbar {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: var(--nav-height);
+        padding: 0 12px 0 16px;
+        border-radius: 22px;
+        background: var(--glass-strong);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 14px 40px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+        -webkit-backdrop-filter: blur(26px) saturate(160%);
+        backdrop-filter: blur(26px) saturate(160%);
+    }
+
+    .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        flex: 0 0 auto;
+        color: var(--ink-strong);
+        font-size: 1.08rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+
+    .brand-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 5px 14px var(--glass-shadow);
+    }
+    .brand-dot { color: var(--accent-strong); }
+
+    .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        margin-left: auto;
+        margin-right: 12px;
+    }
+
+    .nav-links a {
+        padding: 9px 15px;
+        border-radius: 999px;
+        color: var(--muted);
+        font-size: 0.9rem;
+        font-weight: 650;
+        transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .nav-links a:hover { color: var(--ink-strong); background: var(--chip-bg); }
+    .nav-links a.active {
+        color: var(--accent-strong);
+        background: var(--accent-soft);
+    }
+
+    .nav-actions { display: flex; align-items: center; gap: 6px; }
+
+    .icon-btn {
+        display: inline-grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        padding: 0;
+        border: 1px solid transparent;
+        border-radius: 13px;
+        background: transparent;
+        color: var(--muted);
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+    .icon-btn:hover {
+        color: var(--accent-strong);
+        background: var(--chip-bg);
+        border-color: var(--glass-line);
+    }
+    .icon-btn:active { transform: scale(0.96); }
+
+    .theme-btn .icon-sun { display: none; }
+    html[data-theme="dark"] .theme-btn .icon-sun { display: block; }
+    html[data-theme="dark"] .theme-btn .icon-moon { display: none; }
+
+    .menu-btn { display: none; }
+    .menu-btn .icon-close { display: none; }
+    .menu-btn[aria-expanded="true"] .icon-menu { display: none; }
+    .menu-btn[aria-expanded="true"] .icon-close { display: block; }
+
+    /* ---------- Hero ---------- */
+    .hero {
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        min-height: 520px;
+        margin-top: 22px;
+        padding: 30px;
+        overflow: hidden;
+        border-radius: var(--radius-xl);
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        background: #0d343b;
+        box-shadow: 0 28px 72px rgba(16, 55, 62, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.42);
+    }
+
+    .hero-photo {
+        position: absolute;
+        inset: -24px;
+        z-index: -3;
+        background: url("img/bg_liuli.jpg") center 68% / cover no-repeat;
+        transform: scale(1.04);
+        filter: saturate(0.95) contrast(1.03);
+    }
+
+    .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -2;
+        background:
+            linear-gradient(105deg, rgba(4, 27, 31, 0.86) 0%, rgba(7, 40, 44, 0.58) 43%, rgba(10, 48, 51, 0.16) 75%, rgba(255, 134, 84, 0.14) 100%),
+            linear-gradient(0deg, rgba(3, 25, 29, 0.58), transparent 56%);
+    }
+
+    .hero::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        background: radial-gradient(circle at 88% 14%, rgba(255, 255, 255, 0.2), transparent 25%);
+        pointer-events: none;
+    }
+
+    .hero-inner {
+        display: flex;
+        align-items: stretch;
+        justify-content: space-between;
+        gap: 24px;
+        width: 100%;
+    }
+
+    .hero-copy {
+        align-self: center;
+        width: min(690px, 100%);
+        padding: 36px 38px 34px;
+        border-radius: 26px;
+        color: #ffffff;
+        background: var(--hero-copy);
+        border: 1px solid var(--hero-border);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 24px 50px rgba(0, 0, 0, 0.18);
+        -webkit-backdrop-filter: blur(22px) saturate(145%);
+        backdrop-filter: blur(22px) saturate(145%);
+    }
+
+    .hero-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.19);
+        color: rgba(255, 255, 255, 0.84);
+        font-size: 0.7rem;
+        font-weight: 750;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+    .eyebrow-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: #7cf4e8;
+        box-shadow: 0 0 0 4px rgba(124, 244, 232, 0.13);
+    }
+
+    .hero h1 {
+        margin: 18px 0 0;
+        color: #ffffff;
+        font-size: clamp(3.2rem, 8vw, 5.8rem);
+        font-weight: 850;
+        line-height: 0.95;
+        letter-spacing: 0.15em;
+        text-shadow: 0 12px 34px rgba(0, 0, 0, 0.24);
+    }
+
+    .hero-motto {
+        margin: 15px 0 0;
+        color: #ffffff;
+        font-family: "Songti SC", "STSong", Georgia, serif;
+        font-size: clamp(1.15rem, 2.3vw, 1.55rem);
+        font-weight: 600;
+        letter-spacing: 0.06em;
+    }
+
+    .hero-desc {
+        max-width: 52ch;
+        margin: 12px 0 0;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.94rem;
+        line-height: 1.8;
+    }
+
+    .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 24px;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 44px;
+        padding: 0 18px;
+        border-radius: 14px;
+        border: 1px solid transparent;
+        font-size: 0.88rem;
+        font-weight: 750;
+        cursor: pointer;
+        transition: transform 0.25s var(--ease), background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+        background: #f4fffd;
+        border-color: rgba(255, 255, 255, 0.75);
+        color: #0a3a3e;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+    .btn-primary:hover { background: #ffffff; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.24); }
+    .btn-ghost {
+        background: rgba(255, 255, 255, 0.11);
+        border-color: rgba(255, 255, 255, 0.24);
+        color: #ffffff;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.19); }
+
+    .hero-stats {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 22px;
+        margin-top: 28px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .hero-stat strong {
+        display: block;
+        color: #ffffff;
+        font-size: 1.04rem;
+        line-height: 1.2;
+    }
+    .hero-stat span {
+        display: block;
+        margin-top: 4px;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 0.7rem;
+        letter-spacing: 0.06em;
+    }
+
+    .hero-aside {
+        align-self: center;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        width: 238px;
+        flex: 0 0 238px;
+        color: #ffffff;
+    }
+
+    .hero-mini-card {
+        padding: 18px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 18px 36px rgba(0, 0, 0, 0.16);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        backdrop-filter: blur(20px) saturate(150%);
+        animation: float-card 8s ease-in-out infinite alternate;
+    }
+    .hero-mini-card:nth-child(2) {
+        animation-delay: -3s;
+        animation-duration: 10s;
+    }
+
+    @keyframes float-card {
+        from { transform: translateY(-3px); }
+        to { transform: translateY(5px); }
+    }
+
+    .mini-top {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: rgba(255, 255, 255, 0.76);
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+    }
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #74f0e2;
+        box-shadow: 0 0 0 4px rgba(116, 240, 226, 0.13);
+    }
+    .mini-no { margin-left: auto; color: rgba(255, 255, 255, 0.36); }
+    .mini-quote {
+        margin: 20px 0;
+        font-family: "Songti SC", "STSong", Georgia, serif;
+        font-size: 1rem;
+        font-weight: 600;
+        line-height: 1.75;
+    }
+    .mini-author { display: flex; align-items: center; gap: 10px; }
+    .mini-author img {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+    .mini-author strong, .mini-author span { display: block; }
+    .mini-author strong { font-size: 0.78rem; }
+    .mini-author span { color: rgba(255, 255, 255, 0.56); font-size: 0.65rem; }
+
+    .mini-meta > span { display: block; color: rgba(255, 255, 255, 0.62); font-size: 0.68rem; letter-spacing: 0.08em; }
+    .mini-meta > strong { display: block; margin: 4px 0 2px; font-size: 1.65rem; line-height: 1.1; letter-spacing: -0.02em; }
+    .mini-meta > small { color: rgba(255, 255, 255, 0.56); font-size: 0.68rem; }
+
+    /* ---------- Section heading & filters ---------- */
+    .page-section { margin-top: 38px; }
+    .section-heading {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 22px;
+        margin-bottom: 16px;
+        padding: 0 4px;
+    }
+    .kicker {
+        margin: 0 0 5px;
+        color: var(--accent-strong);
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+    }
+    .section-heading h2 {
+        margin: 0;
+        color: var(--ink-strong);
+        font-size: clamp(1.65rem, 3vw, 2.2rem);
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+    }
+    .section-note { margin: 6px 0 0; color: var(--muted); font-size: 0.88rem; }
+
+    .filters {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 6px;
+    }
+    .filter {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-line);
+        background: var(--chip-bg);
+        color: var(--muted);
+        font-size: 0.78rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .filter:hover { color: var(--ink-strong); background: var(--chip-bg-hover); }
+    .filter[aria-pressed="true"] {
+        color: var(--accent-strong);
+        background: var(--accent-soft);
+        border-color: transparent;
+    }
+    .filter-count {
+        min-width: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.4);
+        font-size: 0.66rem;
+        line-height: 18px;
+        text-align: center;
+    }
+    html[data-theme="dark"] .filter-count { background: rgba(255, 255, 255, 0.08); }
+
+    .feed-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0 4px 12px;
+        color: var(--faint);
+        font-size: 0.76rem;
+    }
+    .feed-bar strong { color: var(--muted); font-weight: 650; }
+
+    /* ---------- Layout & posts ---------- */
+    .content-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 330px;
+        gap: 24px;
+        align-items: start;
+    }
+    .feed-column { min-width: 0; }
+    .post-list { display: flex; flex-direction: column; gap: 18px; }
+
+    .post-card {
+        display: grid;
+        grid-template-columns: 190px minmax(0, 1fr);
+        gap: 20px;
+        padding: 14px;
+        min-width: 0;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+    }
+    .post-card:hover {
+        transform: translateY(-3px);
+        border-color: var(--glass-border-hover);
+        box-shadow: var(--shadow-lift), inset 0 1px 0 var(--glass-highlight);
+    }
+    .post-card.featured {
+        grid-template-columns: minmax(0, 1.04fr) minmax(0, 0.96fr);
+        min-height: 342px;
+    }
+
+    .post-cover {
+        position: relative;
+        isolation: isolate;
+        min-height: 174px;
+        overflow: hidden;
+        border-radius: 18px;
+        background-color: #123c44;
+        border: 1px solid rgba(255, 255, 255, 0.20);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 12px 26px rgba(17, 50, 57, 0.16);
+    }
+    .featured .post-cover { min-height: 314px; }
+
+    .post-cover::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(180deg, rgba(4, 23, 27, 0.03) 30%, rgba(4, 23, 27, 0.38) 100%);
+        pointer-events: none;
+    }
+
+    .cover-code {
+        background: linear-gradient(140deg, #0b3e47 0%, #0f6d72 43%, #1c8f8a 59%, #243f6c 100%);
+    }
+    .cover-code::before {
+        content: "";
+        position: absolute;
+        top: -23%;
+        right: -20%;
+        width: 74%;
+        aspect-ratio: 1;
+        border-radius: 34%;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.34), rgba(255, 255, 255, 0.05));
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        box-shadow: 0 22px 40px rgba(0, 0, 0, 0.17);
+        transform: rotate(24deg);
+    }
+    .cover-code .cover-glyph {
+        position: absolute;
+        left: 22px;
+        bottom: 20px;
+        z-index: 2;
+        color: rgba(255, 255, 255, 0.94);
+        font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+        font-size: 2.9rem;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.09em;
+        text-shadow: 0 8px 22px rgba(0, 0, 0, 0.22);
+    }
+    .featured .cover-code .cover-glyph { left: 28px; bottom: 24px; font-size: 5rem; }
+    .cover-code .cover-chip {
+        position: absolute;
+        right: 16px;
+        top: 16px;
+        z-index: 2;
+        padding: 5px 8px;
+        border-radius: 8px;
+        background: rgba(5, 25, 29, 0.24);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        color: rgba(255, 255, 255, 0.82);
+        font-family: ui-monospace, Consolas, monospace;
+        font-size: 0.62rem;
+    }
+
+    .cover-bridge {
+        background-image:
+            linear-gradient(180deg, rgba(8, 40, 46, 0.02), rgba(5, 26, 31, 0.34)),
+            url("img/bg_liuli.jpg");
+        background-position: center 74%;
+        background-size: cover;
+    }
+
+    .cover-note {
+        background: linear-gradient(145deg, #e99b78 0%, #f5cfb2 49%, #82c9cb 100%);
+    }
+    .cover-note::before {
+        content: "";
+        position: absolute;
+        top: -20%;
+        right: -18%;
+        z-index: 0;
+        width: 68%;
+        aspect-ratio: 1;
+        border-radius: 36%;
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.48), rgba(255, 255, 255, 0.08));
+        border: 1px solid rgba(255, 255, 255, 0.44);
+        box-shadow: 0 22px 40px rgba(95, 67, 49, 0.12);
+        transform: rotate(22deg);
+    }
+    .cover-note .cover-glyph {
+        position: absolute;
+        right: 18px;
+        bottom: 18px;
+        z-index: 2;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 15px;
+        background: rgba(255, 255, 255, 0.30);
+        border: 1px solid rgba(255, 255, 255, 0.54);
+        color: #ffffff;
+        font-weight: 850;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .cover-badge {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        z-index: 3;
+        padding: 5px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        color: #ffffff;
+        font-size: 0.67rem;
+        font-weight: 750;
+        letter-spacing: 0.05em;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+    }
+
+    .post-body {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+        padding: 10px 12px 10px 0;
+    }
+    .featured .post-body { padding: 24px 24px 24px 6px; }
+    .post-topline {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 9px;
+    }
+    .category-label {
+        color: var(--accent-strong);
+        font-size: 0.69rem;
+        font-weight: 800;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+    }
+    .post-topline .dot { color: var(--faint); font-size: 0.65rem; }
+    .post-topline .date { color: var(--faint); font-size: 0.72rem; }
+
+    .post-title {
+        margin: 0;
+        color: var(--ink-strong);
+        font-size: 1.2rem;
+        font-weight: 780;
+        line-height: 1.42;
+        letter-spacing: -0.025em;
+        text-wrap: balance;
+    }
+    .post-title a { transition: color 0.2s ease; }
+    .post-card:hover .post-title a { color: var(--accent-strong); }
+    .featured .post-title {
+        margin-bottom: 11px;
+        font-size: clamp(1.58rem, 3.3vw, 2.25rem);
+        line-height: 1.22;
+        letter-spacing: -0.04em;
+    }
+
+    .post-excerpt {
+        display: -webkit-box;
+        margin: 9px 0 0;
+        overflow: hidden;
+        color: var(--muted);
+        font-size: 0.88rem;
+        line-height: 1.78;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+    .featured .post-excerpt { max-width: 48ch; font-size: 0.94rem; }
+
+    .post-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 17px;
+    }
+    .mini-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mini-tag {
+        padding: 4px 8px;
+        border-radius: 999px;
+        background: var(--chip-bg);
+        border: 1px solid var(--glass-line);
+        color: var(--muted);
+        font-size: 0.66rem;
+        line-height: 1.3;
+    }
+    .read-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+        color: var(--accent-strong);
+        font-size: 0.77rem;
+        font-weight: 750;
+        white-space: nowrap;
+    }
+    .read-link .icon { transition: transform 0.25s var(--ease); }
+    .post-card:hover .read-link .icon { transform: translateX(3px); }
+
+    .empty-state {
+        display: none;
+        padding: 46px 24px;
+        border-radius: var(--radius-lg);
+        text-align: center;
+        color: var(--muted);
+    }
+    .empty-state.show { display: block; }
+    .empty-state strong { display: block; margin-bottom: 5px; color: var(--ink-strong); font-size: 1.05rem; }
+    .empty-state span { font-size: 0.86rem; }
+
+    /* ---------- Sidebar ---------- */
+    .sidebar-inner {
+        position: sticky;
+        top: 94px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .side-card { padding: 20px; border-radius: var(--radius-lg); }
+    .side-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 0 0 14px;
+        color: var(--ink-strong);
+        font-size: 0.94rem;
+        font-weight: 780;
+        letter-spacing: -0.01em;
+    }
+    .side-label {
+        color: var(--faint);
+        font-size: 0.64rem;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+    }
+
+    .search-form { position: relative; }
+    .search-input {
+        width: 100%;
+        height: 44px;
+        padding: 0 46px 0 14px;
+        border: 1px solid var(--glass-line);
+        border-radius: 14px;
+        outline: none;
+        background: var(--field-bg);
+        color: var(--ink-strong);
+        font-size: 0.85rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+    .search-input::placeholder { color: var(--faint); }
+    .search-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px var(--accent-soft);
+        background: var(--glass-soft);
+    }
+    .search-submit {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 10px;
+        background: var(--accent-solid);
+        color: var(--on-accent);
+        cursor: pointer;
+        transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .search-submit:hover { transform: translateY(-1px); filter: brightness(1.04); }
+
+    .author-head { display: flex; align-items: center; gap: 14px; }
+    .author-avatar {
+        width: 62px;
+        height: 62px;
+        flex: 0 0 62px;
+        border-radius: 20px;
+        object-fit: cover;
+        border: 2px solid var(--glass-border);
+        box-shadow: 0 10px 24px var(--glass-shadow);
+    }
+    .author-name { margin: 0; color: var(--ink-strong); font-size: 1.06rem; font-weight: 800; letter-spacing: -0.02em; }
+    .author-handle { margin: 2px 0 0; color: var(--faint); font-size: 0.76rem; }
+    .author-bio { margin: 15px 0 0; color: var(--muted); font-size: 0.85rem; line-height: 1.78; }
+
+    .author-socials { display: flex; gap: 8px; margin-top: 16px; }
+    .social-btn {
+        display: grid;
+        place-items: center;
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: var(--chip-bg);
+        border: 1px solid var(--glass-line);
+        color: var(--muted);
+        transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+    .social-btn:hover { color: var(--accent-strong); background: var(--accent-soft); transform: translateY(-2px); }
+
+    .author-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--glass-line);
+    }
+    .author-stat { position: relative; text-align: center; }
+    .author-stat + .author-stat::before {
+        content: "";
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        left: 0;
+        width: 1px;
+        background: var(--glass-line);
+    }
+    .author-stat strong { display: block; color: var(--ink-strong); font-size: 0.96rem; line-height: 1.2; }
+    .author-stat span { display: block; margin-top: 3px; color: var(--faint); font-size: 0.65rem; }
+
+    .tag-cloud { display: flex; flex-wrap: wrap; gap: 8px; }
+    .tag-btn {
+        padding: 7px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--glass-line);
+        background: var(--chip-bg);
+        color: var(--muted);
+        font-size: 0.77rem;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .tag-btn:hover, .tag-btn.is-active {
+        color: var(--accent-strong);
+        background: var(--accent-soft);
+        border-color: transparent;
+    }
+    .tag-count { margin-left: 3px; opacity: 0.62; font-size: 0.66rem; }
+
+    /* ---------- Footer ---------- */
+    .site-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 18px;
+        margin-top: 38px;
+        margin-bottom: 24px;
+        padding: 17px 20px;
+        border-radius: var(--radius-lg);
+    }
+    .footer-brand { display: flex; align-items: center; gap: 10px; color: var(--ink-strong); font-weight: 780; }
+    .footer-brand img { width: 28px; height: 28px; border-radius: 9px; object-fit: cover; }
+    .footer-copy { color: var(--faint); font-size: 0.76rem; }
+    .to-top {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 11px;
+        border-radius: 12px;
+        border: 1px solid var(--glass-line);
+        background: var(--chip-bg);
+        color: var(--muted);
+        font-size: 0.75rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+    }
+    .to-top:hover { color: var(--accent-strong); background: var(--accent-soft); transform: translateY(-2px); }
+
+    /* ---------- Responsive ---------- */
+    @media (max-width: 1080px) {
+        .content-grid { grid-template-columns: minmax(0, 1fr) 306px; gap: 20px; }
+        .hero-aside { width: 214px; flex-basis: 214px; }
+        .post-card { grid-template-columns: 170px minmax(0, 1fr); gap: 17px; }
+    }
+
+    @media (max-width: 960px) {
+        .hero-aside { display: none; }
+        .hero-copy { width: min(760px, 100%); margin: auto; }
+        .content-grid { grid-template-columns: 1fr; }
+        .sidebar-inner {
+            position: static;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: start;
+        }
+        .search-card { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 780px) {
+        .menu-btn { display: inline-grid; }
+        .nav-links {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            left: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+            gap: 4px;
+            margin: 0;
+            padding: 10px;
+            border-radius: 20px;
+            background: var(--glass-strong);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lift), inset 0 1px 0 var(--glass-highlight);
+            -webkit-backdrop-filter: blur(26px) saturate(160%);
+            backdrop-filter: blur(26px) saturate(160%);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px) scale(0.98);
+            transform-origin: top center;
+            transition: opacity 0.22s ease, visibility 0.22s ease, transform 0.22s var(--ease);
+        }
+        .nav-links.open { opacity: 1; visibility: visible; transform: translateY(0) scale(1); }
+        .nav-links a { padding: 11px 14px; border-radius: 13px; }
+        .nav-actions { margin-left: auto; }
+
+        .section-heading { align-items: flex-start; flex-direction: column; gap: 14px; }
+        .filters { justify-content: flex-start; width: 100%; }
+        .post-card.featured { grid-template-columns: 1fr; gap: 0; }
+        .featured .post-cover { min-height: 244px; }
+        .featured .post-body { padding: 19px 12px 14px; }
+    }
+
+    @media (max-width: 600px) {
+        .shell { width: min(100% - 24px, 1180px); }
+        .nav-wrap { top: 8px; padding-top: 8px; }
+        .navbar { height: 58px; padding: 0 9px 0 12px; border-radius: 19px; }
+        .brand { gap: 8px; font-size: 1rem; }
+        .brand-avatar { width: 32px; height: 32px; border-radius: 10px; }
+        .nav-actions { gap: 2px; }
+        .icon-btn { width: 37px; height: 37px; border-radius: 12px; }
+
+        .hero { min-height: 0; margin-top: 16px; padding: 12px; border-radius: 26px; }
+        .hero-copy { padding: 26px 20px 24px; border-radius: 21px; }
+        .hero h1 { margin-top: 15px; font-size: clamp(2.75rem, 15vw, 3.7rem); letter-spacing: 0.10em; }
+        .hero-motto { margin-top: 12px; }
+        .hero-desc { font-size: 0.88rem; }
+        .hero-actions { margin-top: 20px; }
+        .btn { min-height: 42px; padding: 0 15px; }
+        .hero-stats { gap: 17px; margin-top: 22px; padding-top: 17px; }
+        .hero-stat strong { font-size: 0.95rem; }
+        .hero-stat span { font-size: 0.65rem; }
+
+        .page-section { margin-top: 30px; }
+        .filters { flex-wrap: nowrap; padding-bottom: 3px; overflow-x: auto; scrollbar-width: none; }
+        .filters::-webkit-scrollbar { display: none; }
+        .filter { flex: 0 0 auto; }
+        .feed-bar { align-items: flex-start; flex-direction: column; gap: 2px; }
+
+        .post-card { grid-template-columns: 1fr; gap: 0; padding: 11px; border-radius: 21px; }
+        .post-cover { min-height: 184px; }
+        .post-body, .featured .post-body { padding: 16px 8px 10px; }
+        .post-title { font-size: 1.15rem; }
+        .featured .post-title { font-size: 1.55rem; }
+        .post-footer { align-items: flex-end; }
+
+        .sidebar-inner { grid-template-columns: 1fr; }
+        .search-card { grid-column: auto; }
+        .site-footer { align-items: flex-start; flex-direction: column; margin-top: 28px; margin-bottom: 16px; padding: 18px; }
+    }
+
+    @media (max-width: 390px) {
+        .brand-name { font-size: 0.95rem; }
+        .nav-actions .search-trigger { display: none; }
+        .hero h1 { font-size: 2.72rem; }
+        .hero-actions .btn { flex: 1 1 auto; }
+    }
+
+    /* ---------- Fallbacks & motion preferences ---------- */
+    @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+        .glass, .navbar, .nav-links, .hero-mini-card, .btn-ghost {
+            background: var(--glass-fallback);
+            color: var(--ink);
+        }
+        .hero-copy { background: rgba(7, 33, 38, 0.92); }
+        .hero-mini-card { background: rgba(7, 33, 38, 0.72); color: #ffffff; }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+        .glass, .navbar, .nav-links { background: var(--glass-fallback); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .hero-copy { background: rgba(7, 33, 38, 0.92); -webkit-backdrop-filter: none; backdrop-filter: none; }
+        .hero-mini-card { background: rgba(7, 33, 38, 0.72); -webkit-backdrop-filter: none; backdrop-filter: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            animation-iteration-count: 1 !important;
+            transition-duration: 0.01ms !important;
+        }
+    }
+</style>
+</head>
+<body id="top">
+<a class="skip-link" href="#main-content">跳到正文</a>
+
+<svg aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.5 15.2A8.7 8.7 0 0 1 8.8 3.5 8.7 8.7 0 1 0 20.5 15.2Z"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12.02c0 4.43 2.87 8.18 6.84 9.5.5.09.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.61.07-.61 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.64-1.34-2.22-.25-4.56-1.11-4.56-4.95 0-1.09.39-1.99 1.03-2.69-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.03A9.57 9.57 0 0 1 12 6.84c.85 0 1.71.12 2.5.34 1.91-1.3 2.75-1.03 2.75-1.03.55 1.38.2 2.4.1 2.65.64.7 1.03 1.6 1.03 2.69 0 3.85-2.34 4.7-4.57 4.95.36.31.68.92.68 1.86 0 1.34-.01 2.42-.01 2.75 0 .27.18.58.69.48A10.02 10.02 0 0 0 22 12.02C22 6.48 17.52 2 12 2Z"/></symbol>
+    <symbol id="i-rss" viewBox="0 0 24 24"><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/><circle cx="6" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></symbol>
+</svg>
+
+<div class="ambient" aria-hidden="true">
+    <span class="orb orb-a"></span>
+    <span class="orb orb-b"></span>
+    <span class="orb orb-c"></span>
+</div>
+
+<div class="shell">
+    <div class="nav-wrap">
+        <header class="navbar" aria-label="主导航">
+            <a class="brand" href="#top" aria-label="Liuli 首页">
+                <img class="brand-avatar" src="img/favicon.png" alt="">
+                <span class="brand-name">Liuli<span class="brand-dot">.</span></span>
+            </a>
+
+            <nav class="nav-links" id="navLinks" aria-label="页面导航">
+                <a class="active" href="#top" aria-current="page">首页</a>
+                <a href="#posts">文章</a>
+                <a href="#topics">话题</a>
+                <a href="#about">关于</a>
+            </nav>
+
+            <div class="nav-actions">
+                <button class="icon-btn search-trigger" id="searchTrigger" type="button" aria-label="搜索文章" title="搜索文章">
+                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                </button>
+                <button class="icon-btn theme-btn" id="themeToggle" type="button" aria-label="切换深色模式" title="切换主题">
+                    <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+                    <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+                </button>
+                <button class="icon-btn menu-btn" id="menuToggle" type="button" aria-label="打开菜单" aria-controls="navLinks" aria-expanded="false">
+                    <svg class="icon icon-menu" aria-hidden="true"><use href="#i-menu"/></svg>
+                    <svg class="icon icon-close" aria-hidden="true"><use href="#i-close"/></svg>
+                </button>
+            </div>
+        </header>
+    </div>
+
+    <main id="main-content">
+        <section class="hero" aria-labelledby="hero-title">
+            <div class="hero-photo" aria-hidden="true"></div>
+
+            <div class="hero-inner">
+                <div class="hero-copy">
+                    <div class="hero-eyebrow"><span class="eyebrow-dot"></span>Glassmorphism · UI Concept</div>
+                    <h1 id="hero-title">LIULI</h1>
+                    <p class="hero-motto">“悦己绮世，自由如风。”</p>
+                    <p class="hero-desc">一个关于代码、设计与日常的安静角落。保留原来的内容与温度，只让界面多一层轻盈的空气感。</p>
+
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="#posts">开始阅读 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                        <a class="btn btn-ghost" href="#about">认识作者</a>
+                    </div>
+
+                    <div class="hero-stats" aria-label="博客数据">
+                        <div class="hero-stat"><strong>42</strong><span>篇文章</span></div>
+                        <div class="hero-stat"><strong>08</strong><span>个分类</span></div>
+                        <div class="hero-stat"><strong>3,721</strong><span>位访客</span></div>
+                    </div>
+                </div>
+
+                <aside class="hero-aside" aria-label="站点状态">
+                    <div class="hero-mini-card">
+                        <div class="mini-top"><span class="status-dot"></span>正在营业<span class="mini-no">01</span></div>
+                        <p class="mini-quote">“把复杂留在代码里，<br>把轻盈放到界面上。”</p>
+                        <div class="mini-author">
+                            <img src="img/favicon.png" alt="">
+                            <div><strong>Liuli</strong><span>独立博客 · 第 6 年</span></div>
+                        </div>
+                    </div>
+                    <div class="hero-mini-card mini-meta">
+                        <span>最新更新</span>
+                        <strong>12.18</strong>
+                        <small>2026 · 冬日手记</small>
+                    </div>
+                </aside>
+            </div>
+        </section>
+
+        <section class="page-section" id="posts" aria-labelledby="posts-title">
+            <div class="section-heading">
+                <div>
+                    <p class="kicker">Latest Stories</p>
+                    <h2 id="posts-title">最近写下的</h2>
+                </div>
+
+                <div class="filters" role="group" aria-label="文章分类筛选">
+                    <button class="filter" type="button" data-filter="all" aria-pressed="true">全部 <span class="filter-count">4</span></button>
+                    <button class="filter" type="button" data-filter="tech" aria-pressed="false">技术 <span class="filter-count">2</span></button>
+                    <button class="filter" type="button" data-filter="life" aria-pressed="false">生活 <span class="filter-count">1</span></button>
+                    <button class="filter" type="button" data-filter="essay" aria-pressed="false">随笔 <span class="filter-count">1</span></button>
+                </div>
+            </div>
+
+            <div class="feed-bar">
+                <span id="feedStatus" aria-live="polite"><strong>4</strong> 篇文章</span>
+            </div>
+
+            <div class="content-grid">
+                <div class="feed-column">
+                    <div class="post-list" id="postList">
+                        <article class="post-card featured glass" data-category="tech" data-tags="玻璃拟态 UI 设计 CSS 前端 博客 视觉">
+                            <div class="post-cover cover-code" aria-hidden="true">
+                                <span class="cover-chip">glass.css</span>
+                                <span class="cover-glyph">&lt;/&gt;</span>
+                                <span class="cover-badge">精选</span>
+                            </div>
+                            <div class="post-body">
+                                <div class="post-topline">
+                                    <span class="category-label">技术 · 设计</span>
+                                    <span class="dot">•</span>
+                                    <time class="date" datetime="2026-12-18">2026.12.18</time>
+                                </div>
+                                <h3 class="post-title"><a href="#post-glass">把博客做成一块会呼吸的玻璃</a></h3>
+                                <p class="post-excerpt">玻璃拟态并不是把一切变透明，而是用模糊、透光与高光描边建立层次。这次我们只保留三个关键变量，让原有博客在保持可读性的同时，多一点呼吸感。</p>
+                                <div class="post-footer">
+                                    <div class="mini-tags"><span class="mini-tag">玻璃拟态</span><span class="mini-tag">UI 设计</span></div>
+                                    <a class="read-link" href="#post-glass">阅读全文 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="post-card glass" data-category="tech" data-tags="Tailwind CSS 主题 设计系统 前端 工程化">
+                            <div class="post-cover cover-code" aria-hidden="true">
+                                <span class="cover-chip">theme.js</span>
+                                <span class="cover-glyph">{ }</span>
+                                <span class="cover-badge">前端</span>
+                            </div>
+                            <div class="post-body">
+                                <div class="post-topline">
+                                    <span class="category-label">技术</span>
+                                    <span class="dot">•</span>
+                                    <time class="date" datetime="2026-12-06">2026.12.06</time>
+                                </div>
+                                <h3 class="post-title"><a href="#post-tailwind">用 Tailwind CSS 重做一套克制的主题系统</a></h3>
+                                <p class="post-excerpt">不追求堆满组件，而是从颜色、圆角、阴影和间距四个变量出发，搭一套改起来不心疼的视觉规则。</p>
+                                <div class="post-footer">
+                                    <div class="mini-tags"><span class="mini-tag">Tailwind</span><span class="mini-tag">设计系统</span></div>
+                                    <a class="read-link" href="#post-tailwind">阅读全文 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="post-card glass" data-category="life" data-tags="杭州 生活 摄影 城市 冬日 风">
+                            <div class="post-cover cover-bridge" aria-hidden="true">
+                                <span class="cover-badge">生活</span>
+                            </div>
+                            <div class="post-body">
+                                <div class="post-topline">
+                                    <span class="category-label">生活</span>
+                                    <span class="dot">•</span>
+                                    <time class="date" datetime="2026-11-24">2026.11.24</time>
+                                </div>
+                                <h3 class="post-title"><a href="#post-hangzhou">在杭州，收集十二月的风</a></h3>
+                                <p class="post-excerpt">傍晚的桥、江面和一小段慢下来的时间。没有目的地，只是沿着风走，把城市重新看一遍。</p>
+                                <div class="post-footer">
+                                    <div class="mini-tags"><span class="mini-tag">杭州</span><span class="mini-tag">摄影</span></div>
+                                    <a class="read-link" href="#post-hangzhou">阅读全文 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="post-card glass" data-category="essay" data-tags="新年 随笔 计划 写作 生活 自己">
+                            <div class="post-cover cover-note" aria-hidden="true">
+                                <span class="cover-glyph">N</span>
+                                <span class="cover-badge">随笔</span>
+                            </div>
+                            <div class="post-body">
+                                <div class="post-topline">
+                                    <span class="category-label">随笔</span>
+                                    <span class="dot">•</span>
+                                    <time class="date" datetime="2026-11-09">2026.11.09</time>
+                                </div>
+                                <h3 class="post-title"><a href="#post-letter">写给新一年的自己</a></h3>
+                                <p class="post-excerpt">少一点急着抵达，多一点认真感受。愿新的一年仍然保有好奇，也允许生活偶尔留白。</p>
+                                <div class="post-footer">
+                                    <div class="mini-tags"><span class="mini-tag">随笔</span><span class="mini-tag">新年</span></div>
+                                    <a class="read-link" href="#post-letter">阅读全文 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+
+                    <div class="empty-state glass" id="emptyState">
+                        <strong>没有找到匹配的文章</strong>
+                        <span>换一个关键词，或点击“全部”查看所有内容。</span>
+                    </div>
+                </div>
+                <aside class="sidebar" aria-label="侧边栏">
+                    <div class="sidebar-inner">
+                        <section class="side-card search-card glass" aria-labelledby="search-title">
+                            <h2 class="side-title" id="search-title"><span>搜索</span><span class="side-label">Search</span></h2>
+                            <form class="search-form" id="searchForm" role="search">
+                                <label class="sr-only" for="searchInput">搜索文章</label>
+                                <input class="search-input" id="searchInput" type="search" placeholder="搜索文章、标签…" autocomplete="off">
+                                <button class="search-submit" type="submit" aria-label="提交搜索">
+                                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-search"/></svg>
+                                </button>
+                            </form>
+                        </section>
+
+                        <section class="side-card glass" id="about" aria-labelledby="about-title">
+                            <h2 class="side-title" id="about-title"><span>关于作者</span><span class="side-label">About</span></h2>
+                            <div class="author-head">
+                                <img class="author-avatar" src="img/favicon.png" alt="Liuli 的头像">
+                                <div>
+                                    <p class="author-name">Liuli</p>
+                                    <p class="author-handle">@Angelie · 独立博客</p>
+                                </div>
+                            </div>
+                            <p class="author-bio">记录代码、设计与生活。喜欢把复杂的事情做得简单一点，也喜欢在傍晚沿着江边散步。</p>
+                            <div class="author-socials">
+                                <a class="social-btn" href="https://angelie.cn" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                                    <svg class="icon icon-sm icon-solid" aria-hidden="true"><use href="#i-github"/></svg>
+                                </a>
+                                <a class="social-btn" href="#posts" aria-label="订阅文章">
+                                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-rss"/></svg>
+                                </a>
+                                <a class="social-btn" href="mailto:hello@example.com" aria-label="发送邮件">
+                                    <svg class="icon icon-sm" aria-hidden="true"><use href="#i-mail"/></svg>
+                                </a>
+                            </div>
+                            <div class="author-stats" aria-label="作者数据">
+                                <div class="author-stat"><strong>42</strong><span>文章</span></div>
+                                <div class="author-stat"><strong>18</strong><span>标签</span></div>
+                                <div class="author-stat"><strong>6 年</strong><span>记录</span></div>
+                            </div>
+                        </section>
+
+                        <section class="side-card glass" id="topics" aria-labelledby="topics-title">
+                            <h2 class="side-title" id="topics-title"><span>常写的话题</span><span class="side-label">Topics</span></h2>
+                            <div class="tag-cloud">
+                                <button class="tag-btn" type="button" data-tag="玻璃拟态">玻璃拟态<span class="tag-count">3</span></button>
+                                <button class="tag-btn" type="button" data-tag="设计">设计<span class="tag-count">8</span></button>
+                                <button class="tag-btn" type="button" data-tag="前端">前端<span class="tag-count">12</span></button>
+                                <button class="tag-btn" type="button" data-tag="生活">生活<span class="tag-count">9</span></button>
+                                <button class="tag-btn" type="button" data-tag="随笔">随笔<span class="tag-count">6</span></button>
+                                <button class="tag-btn" type="button" data-tag="摄影">摄影<span class="tag-count">4</span></button>
+                            </div>
+                        </section>
+                    </div>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer glass">
+        <div class="footer-brand">
+            <img src="img/favicon.png" alt="">
+            <span>Liuli<span class="brand-dot">.</span></span>
+        </div>
+        <p class="footer-copy">© 2026 Liuli · 玻璃拟态 UI 展示 · 单文件 HTML / CSS / JS</p>
+        <button class="to-top" id="toTop" type="button">回到顶部 <svg class="icon icon-sm" aria-hidden="true"><use href="#i-arrow-up"/></svg></button>
+    </footer>
+</div>
+
+<script>
+(() => {
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scrollMode = reduceMotion ? 'auto' : 'smooth';
+
+    /* Theme */
+    const themeToggle = document.getElementById('themeToggle');
+    const syncThemeButton = () => {
+        const dark = root.dataset.theme === 'dark';
+        themeToggle.setAttribute('aria-label', dark ? '切换浅色模式' : '切换深色模式');
+        themeToggle.setAttribute('title', dark ? '切换浅色模式' : '切换深色模式');
+    };
+    syncThemeButton();
+    themeToggle.addEventListener('click', () => {
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try { localStorage.setItem('liuli-glass-theme', next); } catch (_) {}
+        syncThemeButton();
+    });
+
+    /* Mobile menu */
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    const setMenu = (open) => {
+        navLinks.classList.toggle('open', open);
+        menuToggle.setAttribute('aria-expanded', String(open));
+        menuToggle.setAttribute('aria-label', open ? '关闭菜单' : '打开菜单');
+    };
+    menuToggle.addEventListener('click', () => {
+        setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+    });
+    navLinks.addEventListener('click', (event) => {
+        const link = event.target.closest('a');
+        if (!link) return;
+        navLinks.querySelectorAll('a').forEach((item) => {
+            const active = item === link;
+            item.classList.toggle('active', active);
+            if (active) item.setAttribute('aria-current', 'page');
+            else item.removeAttribute('aria-current');
+        });
+        setMenu(false);
+    });
+    document.addEventListener('click', (event) => {
+        if (menuToggle.getAttribute('aria-expanded') === 'true' && !event.target.closest('.navbar')) setMenu(false);
+    });
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && menuToggle.getAttribute('aria-expanded') === 'true') {
+            setMenu(false);
+            menuToggle.focus();
+        }
+    });
+
+    /* Post filtering */
+    const cards = Array.from(document.querySelectorAll('.post-card'));
+    const filters = Array.from(document.querySelectorAll('.filter'));
+    const tagButtons = Array.from(document.querySelectorAll('.tag-btn'));
+    const searchForm = document.getElementById('searchForm');
+    const searchInput = document.getElementById('searchInput');
+    const postList = document.getElementById('postList');
+    const emptyState = document.getElementById('emptyState');
+    const feedStatus = document.getElementById('feedStatus');
+    let activeCategory = 'all';
+
+    const normalize = (value) => String(value || '').trim().toLowerCase();
+    const applyFilters = () => {
+        const query = normalize(searchInput.value);
+        let visible = 0;
+
+        cards.forEach((card) => {
+            const categoryMatch = activeCategory === 'all' || card.dataset.category === activeCategory;
+            const haystack = normalize(card.textContent + ' ' + (card.dataset.tags || ''));
+            const queryMatch = !query || haystack.includes(query);
+            const show = categoryMatch && queryMatch;
+            card.hidden = !show;
+            if (show) visible += 1;
+        });
+
+        postList.hidden = visible === 0;
+        emptyState.classList.toggle('show', visible === 0);
+        feedStatus.innerHTML = '<strong>' + visible + '</strong> 篇文章';
+        tagButtons.forEach((button) => {
+            button.classList.toggle('is-active', normalize(button.dataset.tag) === query);
+        });
+    };
+
+    filters.forEach((button) => {
+        button.addEventListener('click', () => {
+            activeCategory = button.dataset.filter || 'all';
+            filters.forEach((item) => item.setAttribute('aria-pressed', String(item === button)));
+            applyFilters();
+        });
+    });
+
+    tagButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+            activeCategory = 'all';
+            filters.forEach((item) => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
+            searchInput.value = button.dataset.tag || '';
+            applyFilters();
+            if (window.matchMedia('(max-width: 960px)').matches) {
+                document.getElementById('posts').scrollIntoView({ behavior: scrollMode, block: 'start' });
+            }
+        });
+    });
+
+    searchInput.addEventListener('input', applyFilters);
+    searchForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        applyFilters();
+    });
+
+    const searchTrigger = document.getElementById('searchTrigger');
+    searchTrigger.addEventListener('click', () => {
+        searchInput.scrollIntoView({ behavior: scrollMode, block: 'center' });
+        window.setTimeout(() => searchInput.focus({ preventScroll: true }), reduceMotion ? 0 : 320);
+    });
+
+    document.getElementById('toTop').addEventListener('click', () => {
+        window.scrollTo({ top: 0, behavior: scrollMode });
+    });
+})();
+</script>
+</body>
+</html>
